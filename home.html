@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设计程序网站 - 教程、定制和HTML基础</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- AOS 动画库 -->
+    <link href="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/aos@2.3.4/dist/aos.js"></script>
+    <!-- Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E40AF', // 科技蓝
+                        secondary: '#3B82F6',
+                        accent: '#60A5FA',
+                        dark: '#0F172A',
+                        light: '#F8FAFC'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.37)',
+                    },
+                    backdropBlur: {
+                        'glass': '4px',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass-effect {
+                @apply bg-white bg-opacity-20 backdrop-blur-glass shadow-glass border border-white border-opacity-20 rounded-xl;
+            }
+            .text-gradient {
+                @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
+            }
+            .btn-primary {
+                @apply px-6 py-3 bg-primary hover:bg-primary/90 text-white font-medium rounded-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+            }
+            .btn-secondary {
+                @apply px-6 py-3 bg-white hover:bg-gray-100 text-primary font-medium rounded-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+            }
+            .card {
+                @apply bg-white rounded-xl shadow-lg overflow-hidden transition-all duration-300 hover:shadow-xl;
+            }
+            .nav-link {
+                @apply relative px-3 py-2 text-gray-700 hover:text-primary transition-colors duration-300;
+            }
+            .nav-link::after {
+                content: '';
+                @apply absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300;
+            }
+            .nav-link:hover::after {
+                @apply w-full;
+            }
+            .nav-link.active {
+                @apply text-primary;
+            }
+            .nav-link.active::after {
+                @apply w-full;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 弹出海报 -->
+    <div id="popup-poster" class="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80">
+        <div class="relative max-w-xs w-full mx-4 scale-90">
+            <button id="close-poster" class="absolute -top-6 right-0 text-white text-sm hover:text-gray-300 transition-colors">
+                <i class="fa fa-times"></i>
+            </button>
+            <div class="bg-white rounded-lg overflow-hidden shadow-lg">
+                <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/8f4d3d286d9e495b81d869a91a2594c4.png~tplv-a9rns2rl98-24:720:720.png?rcl=202512071240374A453D79465558F58737&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1765687237&x-signature=8Lx2vLch96HikXwi2QE3Us5NKFI%3D" alt="促销海报" class="w-full">
+                <div class="p-2 text-center">
+                    <h3 class="text-sm font-bold mb-1">限时优惠</h3>
+                    <p class="text-gray-600 mb-1 text-xs">
+                        扫码添加微信，获取专业指导
+                    </p>
+                    <button id="close-poster-btn" class="btn-primary text-xs py-1 px-2">
+                        立即查看
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- 导航栏 -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-white bg-opacity-90 backdrop-blur-sm shadow-sm">
+        <nav class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+                <span class="text-primary text-2xl"><i class="fa fa-code"></i></span>
+                <span class="text-xl font-bold text-gray-800">设计程序网</span>
+            </div>
+            
+            <!-- 桌面导航 -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="nav-link active" data-section="home">首页</a>
+                <a href="#tutorials" class="nav-link" data-section="tutorials">教程库</a>
+                <a href="#customization" class="nav-link" data-section="customization">程序定制</a>
+                <a href="#html-basics" class="nav-link" data-section="html-basics">HTML基础</a>
+                <a href="#contact" class="btn-primary">
+                    <i class="fa fa-weixin mr-2"></i>微信咨询
+                </a>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button class="md:hidden text-gray-700 focus:outline-none" id="menu-toggle">
+                <i class="fa fa-bars text-xl"></i>
+            </button>
+        </nav>
+        
+        <!-- 移动端导航菜单 -->
+        <div class="md:hidden hidden bg-white border-t" id="mobile-menu">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+                <a href="#home" class="nav-link active py-3" data-section="home">首页</a>
+                <a href="#tutorials" class="nav-link py-3" data-section="tutorials">教程库</a>
+                <a href="#customization" class="nav-link py-3" data-section="customization">程序定制</a>
+                <a href="#html-basics" class="nav-link py-3" data-section="html-basics">HTML基础</a>
+                <a href="#contact" class="btn-primary text-center my-2">
+                    <i class="fa fa-weixin mr-2"></i>微信咨询
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="pt-20">
+        <!-- 首页/英雄区 -->
+        <section id="home" class="min-h-screen flex items-center bg-gradient-to-br from-blue-50 to-indigo-100 py-20" data-section="home">
+            <div class="container mx-auto px-4">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/2 mb-10 md:mb-0" data-aos="fade-right">
+                        <h1 class="text-4xl md:text-5xl font-bold mb-6 leading-tight">
+                            设计与程序的
+                            <span class="text-gradient">完美结合</span>
+                        </h1>
+                        <p class="text-lg text-gray-700 mb-8">
+                            探索设计程序的无限可能，从入门到精通，我们提供全面的教程资源、专业的定制服务和HTML基础知识，助您成为设计编程高手。
+                        </p>
+                        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                            <a href="#tutorials" class="btn-primary text-center">
+                                <i class="fa fa-book mr-2"></i>浏览教程
+                            </a>
+                            <a href="#customization" class="btn-secondary text-center">
+                                <i class="fa fa-cogs mr-2"></i>了解定制服务
+                            </a>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2" data-aos="fade-left">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/7ec1838ebbc240f8a2f3608c30c83e43~tplv-a9rns2rl98-image.image?rcl=20251207113535499810EA4928806A639C&rk3s=8e244e95&rrcfp=f06b921b&x-expires=1767670565&x-signature=C5On1pJ6xiAd6aPEF%2BnOOVsopHk%3D" alt="设计与程序结合" class="rounded-xl shadow-2xl w-full">
+                    </div>
+                </div>
+                
+                <!-- 特色功能卡片 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mt-20">
+                    <div class="card p-6" data-aos="fade-up" data-aos-delay="100">
+                        <div class="text-primary text-3xl mb-4">
+                            <i class="fa fa-book"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">设计程序教程库</h3>
+                        <p class="text-gray-600">
+                            提供各类设计软件的详细教程，从入门到高级，帮助您掌握设计程序的核心技能。
+                        </p>
+                    </div>
+                    <div class="card p-6" data-aos="fade-up" data-aos-delay="200">
+                        <div class="text-primary text-3xl mb-4">
+                            <i class="fa fa-cogs"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">程序定制服务</h3>
+                        <p class="text-gray-600">
+                            专业的程序定制服务，根据您的需求提供个性化解决方案，提升工作效率。
+                        </p>
+                    </div>
+                    <div class="card p-6" data-aos="fade-up" data-aos-delay="300">
+                        <div class="text-primary text-3xl mb-4">
+                            <i class="fa fa-code"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-3">HTML基础语法</h3>
+                        <p class="text-gray-600">
+                            从零开始学习HTML，掌握网页开发的基础知识，为设计程序学习打下坚实基础。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 教程库 -->
+        <section id="tutorials" class="py-20 bg-white" data-section="tutorials">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16" data-aos="fade-up">
+                    <h2 class="text-3xl font-bold mb-4">设计程序教程库</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        精选各类设计软件教程，从基础操作到高级技巧，助您快速掌握设计程序的使用方法。
+                    </p>
+                </div>
+                
+                <!-- 教程分类标签 -->
+                <div class="flex flex-wrap justify-center gap-4 mb-12" data-aos="fade-up">
+                    <button class="tutorial-filter active px-4 py-2 rounded-full bg-primary text-white">全部</button>
+                    <button class="tutorial-filter px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 transition-colors">平面设计</button>
+                    <button class="tutorial-filter px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 transition-colors">UI/UX设计</button>
+                    <button class="tutorial-filter px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 transition-colors">3D建模</button>
+                    <button class="tutorial-filter px-4 py-2 rounded-full bg-gray-200 hover:bg-gray-300 text-gray-700 transition-colors">网页设计</button>
+                </div>
+                
+                <!-- 教程卡片网格 -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- 暂无教程 -->
+                    <div class="col-span-1 md:col-span-2 lg:col-span-3 text-center py-16">
+                        <div class="text-gray-400 text-6xl mb-4">
+                            <i class="fa fa-book"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2">暂无教程</h3>
+                        <p class="text-gray-600">
+                            教程内容正在更新中，敬请期待！
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 加载更多按钮 -->
+                <div class="text-center mt-12">
+                    <button class="btn-secondary" id="load-more-tutorials">
+                        加载更多教程 <i class="fa fa-refresh ml-2"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 程序定制 -->
+        <section id="customization" class="py-20 bg-gray-50" data-section="customization">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16" data-aos="fade-up">
+                    <h2 class="text-3xl font-bold mb-4">程序定制服务</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        根据您的需求提供专业的程序定制服务，帮助您实现个性化设计解决方案，提升工作效率。
+                    </p>
+                </div>
+                
+                <!-- 定制服务流程 -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-20">
+                    <div class="text-center" data-aos="fade-up" data-aos-delay="100">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-primary text-2xl"><i class="fa fa-comments"></i></span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">需求沟通</h3>
+                        <p class="text-gray-600">
+                            详细了解您的需求和期望，确定定制方向和目标。
+                        </p>
+                    </div>
+                    <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-primary text-2xl"><i class="fa fa-lightbulb-o"></i></span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">方案设计</h3>
+                        <p class="text-gray-600">
+                            根据需求制定详细的定制方案，包括功能规划和界面设计。
+                        </p>
+                    </div>
+                    <div class="text-center" data-aos="fade-up" data-aos-delay="300">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-primary text-2xl"><i class="fa fa-code"></i></span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">程序开发</h3>
+                        <p class="text-gray-600">
+                            专业团队进行程序开发，确保功能实现和性能优化。
+                        </p>
+                    </div>
+                    <div class="text-center" data-aos="fade-up" data-aos-delay="400">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-primary text-2xl"><i class="fa fa-check-circle"></i></span>
+                        </div>
+                        <h3 class="text-lg font-bold mb-2">交付验收</h3>
+                        <p class="text-gray-600">
+                            完成程序交付，提供使用指导和技术支持。
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- 定制服务案例已移除 -->
+                
+                <!-- 定制咨询 -->
+                <div class="glass-effect p-8 md:p-12 max-w-4xl mx-auto" data-aos="fade-up">
+                    <div class="text-center mb-8">
+                        <h3 class="text-2xl font-bold mb-4">获取定制方案</h3>
+                        <p class="text-gray-600">
+                            填写下方表单，我们将通过微信与您联系，为您提供专业的定制方案和报价。
+                        </p>
+                    </div>
+                    <form id="customization-form" class="space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                                <input type="text" id="name" name="name" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+                            </div>
+                            <div>
+                                <label for="wechat" class="block text-sm font-medium text-gray-700 mb-1">微信号</label>
+                                <input type="text" id="wechat" name="wechat" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="service-type" class="block text-sm font-medium text-gray-700 mb-1">定制类型</label>
+                            <select id="service-type" name="service-type" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required>
+                                <option value="">请选择定制类型</option>
+                                <option value="ui-design">UI设计系统</option>
+                                <option value="mobile-app">移动应用界面</option>
+                                <option value="website">网站开发</option>
+                                <option value="cms">内容管理系统</option>
+                                <option value="other">其他定制</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="requirements" class="block text-sm font-medium text-gray-700 mb-1">需求描述</label>
+                            <textarea id="requirements" name="requirements" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" required></textarea>
+                        </div>
+                        <div class="text-center">
+                            <button type="submit" class="btn-primary">
+                                <i class="fa fa-paper-plane mr-2"></i>提交需求
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- HTML基础语法 -->
+        <section id="html-basics" class="py-20 bg-white" data-section="html-basics">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16" data-aos="fade-up">
+                    <h2 class="text-3xl font-bold mb-4">HTML基础语法</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        从零开始学习HTML，掌握网页开发的基础知识，为设计程序学习打下坚实基础。
+                    </p>
+                </div>
+                
+                <!-- HTML基础教程 -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-20">
+                    <div class="lg:col-span-2">
+                        <div class="card p-8" data-aos="fade-right">
+                            <h3 class="text-2xl font-bold mb-6">HTML入门教程</h3>
+                            
+                            <div class="space-y-8">
+                                <!-- 教程章节 1 -->
+                                <div>
+                                    <h4 class="text-xl font-bold mb-3">1. HTML简介</h4>
+                                    <p class="text-gray-700 mb-4">
+                                        HTML（超文本标记语言）是用于创建网页的标准标记语言。HTML描述了网页的结构，由一系列元素组成，这些元素告诉浏览器如何显示内容。
+                                    </p>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <pre class="text-sm text-gray-800"><code>&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;页面标题&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;我的第一个标题&lt;/h1&gt;
+    &lt;p&gt;我的第一个段落。&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+                                    </div>
+                                </div>
+                                
+                                <!-- 教程章节 2 -->
+                                <div>
+                                    <h4 class="text-xl font-bold mb-3">2. HTML元素</h4>
+                                    <p class="text-gray-700 mb-4">
+                                        HTML元素是HTML文档的构建块。HTML元素由开始标签、内容和结束标签组成。
+                                    </p>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <pre class="text-sm text-gray-800"><code>&lt;标签名&gt;内容&lt;/标签名&gt;</code></pre>
+                                    </div>
+                                    <p class="text-gray-700 mt-4">
+                                        例如，段落元素：
+                                    </p>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <pre class="text-sm text-gray-800"><code>&lt;p&gt;这是一个段落。&lt;/p&gt;</code></pre>
+                                    </div>
+                                </div>
+                                
+                                <!-- 教程章节 3 -->
+                                <div>
+                                    <h4 class="text-xl font-bold mb-3">3. HTML属性</h4>
+                                    <p class="text-gray-700 mb-4">
+                                        HTML属性提供了有关HTML元素的额外信息。属性总是在开始标签中指定，通常以名称/值对的形式出现，如：name="value"。
+                                    </p>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <pre class="text-sm text-gray-800"><code>&lt;a href="https://www.example.com"&gt;这是一个链接&lt;/a&gt;</code></pre>
+                                    </div>
+                                </div>
+                                
+                                <!-- 教程章节 4 -->
+                                <div>
+                                    <h4 class="text-xl font-bold mb-3">4. HTML标题</h4>
+                                    <p class="text-gray-700 mb-4">
+                                        HTML标题由&lt;h1&gt;到&lt;h6&gt;标签定义。&lt;h1&gt;定义最重要的标题，&lt;h6&gt;定义最不重要的标题。
+                                    </p>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <pre class="text-sm text-gray-800"><code>&lt;h1&gt;这是一级标题&lt;/h1&gt;
+&lt;h2&gt;这是二级标题&lt;/h2&gt;
+&lt;h3&gt;这是三级标题&lt;/h3&gt;</code></pre>
+                                    </div>
+                                </div>
+                                
+                                <!-- 教程章节 5 -->
+                                <div>
+                                    <h4 class="text-xl font-bold mb-3">5. HTML段落</h4>
+                                    <p class="text-gray-700 mb-4">
+                                        HTML段落由&lt;p&gt;标签定义。
+                                    </p>
+                                    <div class="bg-gray-50 p-4 rounded-lg">
+                                        <pre class="text-sm text-gray-800"><code>&lt;p&gt;这是一个段落。&lt;/p&gt;
+&lt;p&gt;这是另一个段落。&lt;/p&gt;</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 分页 -->
+                            <div class="flex justify-between mt-10">
+                                <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors disabled:opacity-50" disabled>上一章</button>
+                                <button class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">下一章</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 侧边栏 -->
+                    <div>
+                        <div class="card p-6 sticky top-24" data-aos="fade-left">
+                            <h3 class="text-xl font-bold mb-4">目录</h3>
+                            <ul class="space-y-2">
+                                <li>
+                                    <a href="#" class="flex items-center p-2 bg-blue-50 text-primary rounded-lg">
+                                        <i class="fa fa-check-circle mr-2"></i>
+                                        <span>1. HTML简介</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                        <i class="fa fa-circle-o mr-2 text-gray-400"></i>
+                                        <span>2. HTML元素</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                        <i class="fa fa-circle-o mr-2 text-gray-400"></i>
+                                        <span>3. HTML属性</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                        <i class="fa fa-circle-o mr-2 text-gray-400"></i>
+                                        <span>4. HTML标题</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                        <i class="fa fa-circle-o mr-2 text-gray-400"></i>
+                                        <span>5. HTML段落</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                        <i class="fa fa-circle-o mr-2 text-gray-400"></i>
+                                        <span>6. HTML链接</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                        <i class="fa fa-circle-o mr-2 text-gray-400"></i>
+                                        <span>7. HTML图像</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                        <i class="fa fa-circle-o mr-2 text-gray-400"></i>
+                                        <span>8. HTML表格</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                        <i class="fa fa-circle-o mr-2 text-gray-400"></i>
+                                        <span>9. HTML列表</span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href="#" class="flex items-center p-2 hover:bg-gray-50 rounded-lg transition-colors">
+                                        <i class="fa fa-circle-o mr-2 text-gray-400"></i>
+                                        <span>10. HTML表单</span>
+                                    </a>
+                                </li>
+                            </ul>
+                            
+                            <!-- 交互式编辑器入口 -->
+                            <div class="mt-8">
+                                <h4 class="text-lg font-bold mb-3">实践练习</h4>
+                                <p class="text-gray-600 mb-4">
+                                    使用我们的交互式HTML编辑器，实时预览您的代码效果。
+                                </p>
+                                <button id="open-editor" class="btn-primary w-full">
+                                    <i class="fa fa-code mr-2"></i>打开编辑器
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 常用HTML标签参考 -->
+                <div data-aos="fade-up">
+                    <h3 class="text-2xl font-bold mb-8 text-center">常用HTML标签参考</h3>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white rounded-xl overflow-hidden">
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标签</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">描述</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">示例</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;html&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">HTML文档的根元素</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;html&gt;...&lt;/html&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;head&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">包含文档的元数据</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;head&gt;...&lt;/head&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;title&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">定义文档的标题</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;title&gt;页面标题&lt;/title&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;body&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">包含可见的页面内容</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;body&gt;...&lt;/body&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;h1&gt; - &lt;h6&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">定义HTML标题</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;h1&gt;标题&lt;/h1&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;p&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">定义段落</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;p&gt;段落文本&lt;/p&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;a&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">定义链接</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;a href="url"&gt;链接文本&lt;/a&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;img&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">定义图像</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;img src="img.jpg" alt="描述"&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;ul&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">定义无序列表</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;ul&gt;&lt;li&gt;项目&lt;/li&gt;&lt;/ul&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;ol&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">定义有序列表</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;ol&gt;&lt;li&gt;项目&lt;/li&gt;&lt;/ol&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;div&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">定义文档中的分区</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;div&gt;...&lt;/div&gt;</td>
+                                </tr>
+                                <tr>
+                                    <td class="px-6 py-4 whitespace-nowrap font-mono text-sm text-primary">&lt;span&gt;</td>
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700">定义文本中的内联元素</td>
+                                    <td class="px-6 py-4 text-sm text-gray-700 font-mono">&lt;span&gt;...&lt;/span&gt;</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系我们 -->
+        <section id="contact" class="py-20 bg-gradient-to-br from-blue-50 to-indigo-100" data-section="contact">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16" data-aos="fade-up">
+                    <h2 class="text-3xl font-bold mb-4">联系我们</h2>
+                    <p class="text-gray-600 max-w-2xl mx-auto">
+                        如果您有任何问题或需求，请通过微信与我们联系，我们将尽快回复您。
+                    </p>
+                </div>
+                
+                <div class="max-w-4xl mx-auto glass-effect p-8 md:p-12" data-aos="fade-up">
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 mb-8 md:mb-0">
+                            <div class="text-center md:text-left">
+                                <h3 class="text-2xl font-bold mb-4">微信咨询</h3>
+                                <p class="text-gray-600 mb-6">
+                                    扫描下方二维码，添加我们的微信客服，获取专业咨询和支持。
+                                </p>
+                                <div class="w-48 h-48 bg-white p-2 rounded-lg mx-auto md:mx-0 shadow-lg">
+                                    <img src="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/a7f66d41b6ed4bd6a44574320f2e6b41.jpg~tplv-a9rns2rl98-24:720:720.image?rcl=20251207123536EB5F25D0BCF32097EE10&rk3s=8e244e95&rrcfp=8a172a1a&x-expires=1765686937&x-signature=RhveQP%2Bu%2FrCK4Lgrfu3UPJ%2Fl5fk%3D" alt="微信二维码" class="w-full h-full object-cover rounded">
+                                </div>
+                                <p class="text-gray-500 text-sm mt-2">微信号：HIGER_BUS（添加好友时请备注"程式設計"）</p>
+                            </div>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12">
+                            <h3 class="text-2xl font-bold mb-6">常见问题</h3>
+                            <div class="space-y-4">
+                                <div class="bg-white bg-opacity-50 p-4 rounded-lg">
+                                    <h4 class="font-bold mb-2">如何开始学习设计程序？</h4>
+                                    <p class="text-gray-600 text-sm">
+                                        您可以从我们的教程库开始，选择适合您水平的教程，循序渐进地学习。
+                                    </p>
+                                </div>
+                                <div class="bg-white bg-opacity-50 p-4 rounded-lg">
+                                    <h4 class="font-bold mb-2">定制服务的价格如何计算？</h4>
+                                    <p class="text-gray-600 text-sm">
+                                        定制服务的价格根据需求复杂度和工作量而定，我们会在了解您的需求后提供详细报价。
+                                    </p>
+                                </div>
+                                <div class="bg-white bg-opacity-50 p-4 rounded-lg">
+                                    <h4 class="font-bold mb-2">是否提供技术支持？</h4>
+                                    <p class="text-gray-600 text-sm">
+                                        是的，我们为所有客户提供专业的技术支持，确保您能够顺利使用我们的产品和服务。
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <span class="text-primary text-2xl"><i class="fa fa-code"></i></span>
+                        <span class="text-xl font-bold">设计程序网</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">
+                        提供设计程序教程、定制服务和HTML基础知识，助您成为设计编程高手。
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-github text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-white transition-colors">首页</a></li>
+                        <li><a href="#tutorials" class="text-gray-400 hover:text-white transition-colors">教程库</a></li>
+                        <li><a href="#customization" class="text-gray-400 hover:text-white transition-colors">程序定制</a></li>
+                        <li><a href="#html-basics" class="text-gray-400 hover:text-white transition-colors">HTML基础</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-white transition-colors">联系我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">教程分类</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">平面设计</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">UI/UX设计</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">3D建模</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">网页设计</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition-colors">移动应用设计</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold mb-4">联系我们</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center">
+                            <i class="fa fa-weixin mr-2 text-gray-400"></i>
+                            <span class="text-gray-400">HIGER_BUS</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-gray-800 mt-12 pt-8 text-center text-gray-500">
+                <p>&copy; 2025 设计程序网. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 教程详情模态框 -->
+    <div id="tutorial-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-4xl">
+            <div class="bg-white rounded-xl shadow-2xl overflow-hidden">
+                <div class="p-6 border-b flex justify-between items-center">
+                    <h3 class="text-2xl font-bold" id="modal-title">教程详情</h3>
+                    <button id="close-modal" class="text-gray-500 hover:text-gray-700 focus:outline-none">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="p-6 max-h-[70vh] overflow-y-auto" id="modal-content">
+                    <!-- 教程内容将通过JavaScript动态插入 -->
+                </div>
+                <div class="p-6 border-t bg-gray-50 flex justify-end">
+                    <button id="close-modal-btn" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
+                        关闭
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HTML编辑器模态框 -->
+    <div id="editor-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"></div>
+        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-6xl">
+            <div class="bg-white rounded-xl shadow-2xl overflow-hidden">
+                <div class="p-6 border-b flex justify-between items-center">
+                    <h3 class="text-2xl font-bold">交互式HTML编辑器</h3>
+                    <button id="close-editor-modal" class="text-gray-500 hover:text-gray-700 focus:outline-none">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                <div class="flex flex-col md:flex-row h-[70vh]">
+                    <div class="md:w-1/2 border-r">
+                        <div class="p-4 bg-gray-100 border-b flex justify-between items-center">
+                            <span class="font-medium">HTML代码</span>
+                            <button id="run-code" class="px-3 py-1 bg-primary text-white text-sm rounded hover:bg-primary/90 transition-colors">
+                                <i class="fa fa-play mr-1"></i>运行
+                            </button>
+                        </div>
+                        <div class="p-4 h-full overflow-y-auto">
+                            <textarea id="html-editor" class="w-full h-full p-4 font-mono text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary" rows="20">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;我的第一个HTML页面&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;欢迎来到HTML世界！&lt;/h1&gt;
+    &lt;p&gt;这是一个使用交互式编辑器创建的HTML页面。&lt;/p&gt;
+    &lt;ul&gt;
+        &lt;li&gt;HTML很有趣&lt;/li&gt;
+        &lt;li&gt;HTML很强大&lt;/li&gt;
+        &lt;li&gt;HTML很简单&lt;/li&gt;
+    &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;</textarea>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2">
+                        <div class="p-4 bg-gray-100 border-b">
+                            <span class="font-medium">预览效果</span>
+                        </div>
+                        <div class="p-4 h-full overflow-y-auto">
+                            <iframe id="html-preview" class="w-full h-full border border-gray-300 rounded-lg"></iframe>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6 border-t bg-gray-50 flex justify-end">
+                    <button id="close-editor-btn" class="px-6 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors">
+                        关闭
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-primary text-white w-12 h-12 rounded-full shadow-lg flex items-center justify-center opacity-0 invisible transition-all duration-300 z-40">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <!-- JavaScript -->
+    <script>
+        // 初始化AOS动画库
+        document.addEventListener('DOMContentLoaded', function() {
+            AOS.init({
+                duration: 800,
+                easing: 'ease-in-out',
+                once: true
+            });
+            
+            // 弹出海报功能
+            const popupPoster = document.getElementById('popup-poster');
+            const closePoster = document.getElementById('close-poster');
+            const closePosterBtn = document.getElementById('close-poster-btn');
+            
+            // 检查是否已关闭过海报
+            const hasClosedPoster = localStorage.getItem('hasClosedPoster');
+            
+            // 如果没有关闭过，则显示海报
+            if (!hasClosedPoster) {
+                popupPoster.style.display = 'flex';
+            }
+            
+            // 关闭海报
+            function closePopupPoster() {
+                popupPoster.style.display = 'none';
+                // 记录已关闭海报
+                localStorage.setItem('hasClosedPoster', 'true');
+            }
+            
+            // 跳转到微信咨询页面
+            function goToWechatConsultation() {
+                popupPoster.style.display = 'none';
+                // 记录已关闭海报
+                localStorage.setItem('hasClosedPoster', 'true');
+                
+                // 平滑滚动到联系我们部分
+                const contactSection = document.getElementById('contact');
+                if (contactSection) {
+                    window.scrollTo({
+                        top: contactSection.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                }
+            }
+            
+            // 绑定关闭按钮事件
+            closePoster.addEventListener('click', closePopupPoster);
+            closePosterBtn.addEventListener('click', goToWechatConsultation);
+            
+            // 导航菜单切换
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            menuToggle.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                        
+                        // 关闭移动端菜单
+                        mobileMenu.classList.add('hidden');
+                        
+                        // 更新活动导航项
+                        updateActiveNav(targetId.substring(1));
+                    }
+                });
+            });
+            
+            // 更新活动导航项
+            function updateActiveNav(sectionId) {
+                document.querySelectorAll('.nav-link').forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('data-section') === sectionId) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+            
+            // 滚动监听，更新活动导航项和返回顶部按钮
+            window.addEventListener('scroll', function() {
+                const scrollPosition = window.scrollY;
+                
+                // 更新活动导航项
+                document.querySelectorAll('section').forEach(section => {
+                    const sectionTop = section.offsetTop - 100;
+                    const sectionBottom = sectionTop + section.offsetHeight;
+                    
+                    if (scrollPosition >= sectionTop && scrollPosition < sectionBottom) {
+                        updateActiveNav(section.getAttribute('data-section'));
+                    }
+                });
+                
+                // 显示/隐藏返回顶部按钮
+                const backToTopButton = document.getElementById('back-to-top');
+                if (scrollPosition > 300) {
+                    backToTopButton.classList.remove('opacity-0', 'invisible');
+                    backToTopButton.classList.add('opacity-100', 'visible');
+                } else {
+                    backToTopButton.classList.remove('opacity-100', 'visible');
+                    backToTopButton.classList.add('opacity-0', 'invisible');
+                }
+            });
+            
+            // 返回顶部按钮点击事件
+            document.getElementById('back-to-top').addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+            
+            // 教程筛选功能
+            const tutorialFilters = document.querySelectorAll('.tutorial-filter');
+            const tutorialCards = document.querySelectorAll('.tutorial-card');
+            
+            tutorialFilters.forEach(filter => {
+                filter.addEventListener('click', function() {
+                    // 更新筛选按钮样式
+                    tutorialFilters.forEach(f => {
+                        f.classList.remove('active', 'bg-primary', 'text-white');
+                        f.classList.add('bg-gray-200', 'text-gray-700');
+                    });
+                    this.classList.add('active', 'bg-primary', 'text-white');
+                    this.classList.remove('bg-gray-200', 'text-gray-700');
+                    
+                    // 筛选教程卡片
+                    const category = this.textContent.trim();
+                    
+                    tutorialCards.forEach(card => {
+                        if (category === '全部' || card.getAttribute('data-category') === category) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+            
+            // 教程详情模态框
+            const tutorialModal = document.getElementById('tutorial-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            const closeModal = document.getElementById('close-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const viewTutorialButtons = document.querySelectorAll('.view-tutorial');
+            
+// 暂无教程数据
+            const tutorialsData = {};
+            
+            // 打开教程详情模态框
+            viewTutorialButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const tutorialId = this.getAttribute('data-id');
+                    const tutorial = tutorialsData[tutorialId];
+                    
+                    if (tutorial) {
+                        modalTitle.textContent = tutorial.title;
+                        modalContent.innerHTML = tutorial.content;
+                        tutorialModal.classList.remove('hidden');
+                        document.body.style.overflow = 'hidden';
+                    }
+                });
+            });
+            
+            // 关闭教程详情模态框
+            closeModal.addEventListener('click', function() {
+                tutorialModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+            
+            closeModalBtn.addEventListener('click', function() {
+                tutorialModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+            
+            // 点击模态框外部关闭
+            tutorialModal.addEventListener('click', function(e) {
+                if (e.target === tutorialModal) {
+                    tutorialModal.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // HTML编辑器模态框
+            const editorModal = document.getElementById('editor-modal');
+            const openEditor = document.getElementById('open-editor');
+            const closeEditorModal = document.getElementById('close-editor-modal');
+            const closeEditorBtn = document.getElementById('close-editor-btn');
+            const htmlEditor = document.getElementById('html-editor');
+            const htmlPreview = document.getElementById('html-preview');
+            const runCode = document.getElementById('run-code');
+            
+            // 打开HTML编辑器
+            openEditor.addEventListener('click', function() {
+                editorModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+                updatePreview();
+            });
+            
+            // 关闭HTML编辑器
+            closeEditorModal.addEventListener('click', function() {
+                editorModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+            
+            closeEditorBtn.addEventListener('click', function() {
+                editorModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            });
+            
+            // 点击模态框外部关闭
+            editorModal.addEventListener('click', function(e) {
+                if (e.target === editorModal) {
+                    editorModal.classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // 运行HTML代码
+            runCode.addEventListener('click', function() {
+                updatePreview();
+            });
+            
+            // 更新预览
+            function updatePreview() {
+                const code = htmlEditor.value;
+                htmlPreview.srcdoc = code;
+            }
+            
+            // 定制表单提交
+            const customizationForm = document.getElementById('customization-form');
+            
+            customizationForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 提示暂不支持提交，请联系微信咨询
+                alert('暂不支持提交，请联系微信咨询！微信号：HIGER_BUS，添加好友时请备注"程式設計"');
+                
+                // 不重置表单，保留用户输入
+            });
+            
+            // 加载更多教程
+            const loadMoreTutorials = document.getElementById('load-more-tutorials');
+            
+            loadMoreTutorials.addEventListener('click', function() {
+                // 模拟加载中状态
+                this.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>加载中...';
+                this.disabled = true;
+                
+                // 模拟异步加载
+                setTimeout(() => {
+                    alert('已加载全部教程！');
+                    this.innerHTML = '加载更多教程 <i class="fa fa-refresh ml-2"></i>';
+                    this.disabled = false;
+                }, 1500);
+            });
+        });
+    </script>
+</body>
+</html>
